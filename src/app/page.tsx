@@ -17,7 +17,6 @@ export default function Home() {
     questions,
     answers,
     setAnswers,
-    currentResearchId,
     progress,
     reasoning,
     reasoningHistory,
@@ -26,7 +25,6 @@ export default function Home() {
     sources,
     report,
     error,
-    demoMode,
     handleTopicSubmit,
     handleStartResearch,
     resetState,
@@ -37,7 +35,7 @@ export default function Home() {
       {/* Header - Compact */}
       <header className="bg-white border-b border-gray-200 p-2 pt-4">
         <div className="max-w-7xl mx-auto px-4 py-2">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 bg-gray-900 rounded-lg flex items-center justify-center">
                 <svg
@@ -59,35 +57,9 @@ export default function Home() {
                   DeepResearch
                 </h1>
                 <p className="text-gray-400 text-xs leading-tight">
-                  Powered by{" "}
-                  <a
-                    href="https://www.inngest.com/docs/learn/durable-endpoints?ref=durable-endpoints-webinar-github"
-                    target="_blank"
-                    className="underline hover:text-gray-700"
-                  >
-                    Inngest Durable Endpoints
-                  </a>
+                  AI-powered deep research
                 </p>
               </div>
-            </div>
-            <div className="flex items-center gap-2">
-              {demoMode.enabled && (
-                <div className="bg-orange-100 border border-orange-300 rounded-lg px-3 py-1.5 flex items-center gap-2">
-                  <span className="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></span>
-                  <span className="text-orange-700 text-xs font-medium">
-                    Demo Mode: {demoMode.injectFailure} failures @{" "}
-                    {Math.round(demoMode.failureRate * 100)}%
-                  </span>
-                </div>
-              )}
-              {currentResearchId && (
-                <div className="bg-gray-100 rounded-lg px-3 py-1.5">
-                  <span className="text-gray-500 text-xs">ID: </span>
-                  <span className="font-mono text-sm font-medium text-gray-700">
-                    {currentResearchId}
-                  </span>
-                </div>
-              )}
             </div>
           </div>
         </div>

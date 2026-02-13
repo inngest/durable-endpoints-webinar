@@ -1,4 +1,4 @@
-// Shared types for DeepResearch demo
+// Shared types for DeepResearch
 
 export type ClarificationQuestion = {
   id: string;
@@ -29,8 +29,6 @@ export type LogEntry = {
     | "learning"
     | "complete"
     | "error"
-    | "retry"
-    | "recovered"
     | "reasoning"
     | "synthesis"
     | "follow-up";
@@ -43,22 +41,3 @@ export type LogEntry = {
   synthesisNote?: string;
   followUpReasoning?: string;
 };
-
-export type DurabilityMetrics = {
-  totalRetries: number;
-  totalRecoveries: number;
-  steps: Record<string, { duration?: number; retryCount: number }>;
-};
-
-export type DemoModeSettings = {
-  enabled: boolean;
-  injectFailure: string | null;
-  failureRate: number;
-};
-
-export type StepStatuses = Record<string, "pending" | "running" | "completed">;
-
-export type StepParams = {
-  query?: string;
-  depth?: number;
-} | null;

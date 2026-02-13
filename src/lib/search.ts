@@ -18,6 +18,7 @@ const exa = new Exa(process.env.EXA_API_KEY || "");
  * @returns Array of sources with title, URL, content, and metadata
  */
 export async function searchExa(query: string): Promise<Source[]> {
+  console.log("[searchExa] !!!!!!!!!!!!!");
   const results = await exa.searchAndContents(query, {
     numResults: 5,
     useAutoprompt: true,

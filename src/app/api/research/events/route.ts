@@ -11,7 +11,7 @@
  */
 
 import { NextRequest } from "next/server";
-import { getEventsSinceCursor } from "@/inngest/event-store";
+import { getEventsSinceCursor } from "@/lib/event-store";
 
 export async function GET(req: NextRequest) {
   const url = new URL(req.url);

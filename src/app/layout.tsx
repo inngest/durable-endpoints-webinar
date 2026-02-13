@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "DeepResearch - Inngest Durable Endpoints",
-  description: "AI-powered deep research tool showcasing Inngest's durable execution and step functions.",
+  title: "DeepResearch",
+  description: "AI-powered deep research tool.",
 };
 
 export default function RootLayout({

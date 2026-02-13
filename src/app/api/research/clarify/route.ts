@@ -2,16 +2,12 @@
  * GET /api/research/clarify?topic=...
  *
  * Generate clarification questions for a research topic.
- * This is a Durable Endpoint - the LLM call is wrapped in step.run()
- * for automatic retries on failure.
  */
 
-import { step } from "inngest";
-import { inngest } from "@/inngest/client";
 import { NextRequest } from "next/server";
-import { generateClarificationQuestions } from "@/inngest/llm";
+import { generateClarificationQuestions } from "@/lib/llm";
 
-export const GET = inngest.endpoint(async (req: NextRequest) => {
+export async function GET(req: NextRequest) {
   const url = new URL(req.url);
   const topic = url.searchParams.get("topic");
 
@@ -24,15 +20,24 @@ export const GET = inngest.endpoint(async (req: NextRequest) => {
 
   console.log(`[Clarify] Generating questions for: "${topic}"`);
 
-  // Durable step: Generate clarification questions with automatic retry
-  const questions = await step.run("generate-clarifications", async () => {
-    return await generateClarificationQuestions(topic);
-  });
+  try {
+    const questions = await generateClarificationQuestions(topic);
+    console.log(`[Clarify] Generated ${questions.length} questions`);
 
-  console.log(`[Clarify] Generated ${questions.length} questions`);
-
-  return new Response(JSON.stringify({ questions }), {
-    status: 200,
-    headers: { "Content-Type": "application/json" },
-  });
-});
+    return new Response(JSON.stringify({ questions }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  } catch (err) {
+    console.error("[Clarify] Error:", err);
+    return new Response(
+      JSON.stringify({
+        error: err instanceof Error ? err.message : "Failed to generate questions",
+      }),
+      {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      },
+    );
+  }
+}

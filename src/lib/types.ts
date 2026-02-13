@@ -17,9 +17,7 @@ export type ResearchEvent = {
     | "depth-complete"
     | "report-generating"
     | "complete"
-    | "error"
-    | "step-retry"
-    | "step-recovered";
+    | "error";
   depth?: number;
   query?: string;
   source?: { title: string; url: string; favicon?: string };
@@ -29,14 +27,6 @@ export type ResearchEvent = {
   result?: unknown;
   error?: string;
   timestamp: string;
-  // Retry tracking fields
-  stepId?: string;
-  attempt?: number;
-  maxAttempts?: number;
-  errorMessage?: string;
-  // Step metrics
-  duration?: number;
-  retryCount?: number;
   // Rich reasoning fields
   queryReasoning?: string;
   queryAngle?: string;

@@ -1,12 +1,10 @@
 /**
  * Deep Research Algorithm
  *
- * Implements recursive, parallel research exploration using Inngest's
- * durable step functions. Each search and learning extraction is wrapped
- * in step.run() for automatic retries and memoization.
+ * Implements recursive, parallel research exploration.
+ * Each search and learning extraction runs in parallel via Promise.all.
  */
 
-import { step } from "inngest";
 import type {
   Source,
   AccumulatedResearch,
@@ -14,7 +12,7 @@ import type {
   QueryWithReasoning,
 } from "./types";
 import { emitProgress } from "./event-store";
-import { hashQuery, calculateProgress, maybeInjectFailure } from "./utils";
+import { calculateProgress } from "./utils";
 import { searchExa } from "./search";
 import { extractLearnings } from "./llm";
 
@@ -25,9 +23,6 @@ import { extractLearnings } from "./llm";
  * 1. Searches all queries in parallel using Promise.all
  * 2. Extracts learnings from results in parallel
  * 3. Collects follow-up queries and recurses to next depth
- *
- * Each step.run() is individually durable - Inngest automatically retries
- * on failure and memoizes results for replay.
  */
 export async function deepResearch(
   researchId: string,
@@ -38,8 +33,6 @@ export async function deepResearch(
   breadth: number,
   accumulated: AccumulatedResearch,
   existingUrls: Set<string>,
-  injectFailure: string | null = null,
-  failureRate: number = 0.3
 ): Promise<AccumulatedResearch> {
   // Base case: no more depth or queries
   if (depth === 0 || queries.length === 0) {
@@ -72,24 +65,17 @@ export async function deepResearch(
 
   // ─────────────────────────────────────────────────────────────
   // Step 1: Search all queries in parallel
-  // Each step.run() returns data; processing happens outside for
-  // proper memoization (side effects don't replay)
   // ─────────────────────────────────────────────────────────────
   const searchResults = await Promise.all(
-    queries.map((queryInput) => {
+    queries.map(async (queryInput) => {
       const query =
         typeof queryInput === "string" ? queryInput : queryInput.query;
-      const stepHash = hashQuery(query);
-
-      return step.run(`search-d${depth}-${stepHash}`, async () => {
-        maybeInjectFailure("search", injectFailure, failureRate);
-        const results = await searchExa(query);
-        return { query, results };
-      });
+      const results = await searchExa(query);
+      return { query, results };
     })
   );
 
-  // Process search results outside steps (runs on every replay)
+  // Process search results
   const queryResults: Array<{ query: string; newResults: Source[] }> = [];
 
   for (const { query, results } of searchResults) {
@@ -129,23 +115,18 @@ export async function deepResearch(
   // Step 2: Extract learnings from all results in parallel
   // ─────────────────────────────────────────────────────────────
   const learningsResults = await Promise.all(
-    queryResults.map(({ query, newResults }) => {
-      const stepHash = hashQuery(query);
-
-      return step.run(`learn-d${depth}-${stepHash}`, async () => {
-        maybeInjectFailure("learn", injectFailure, failureRate);
-        const learnings = await extractLearnings(
-          topic,
-          query,
-          newResults,
-          accumulated.learnings
-        );
-        return { query, learnings };
-      });
+    queryResults.map(async ({ query, newResults }) => {
+      const learnings = await extractLearnings(
+        topic,
+        query,
+        newResults,
+        accumulated.learnings
+      );
+      return { query, learnings };
     })
   );
 
-  // Process learnings outside steps (runs on every replay)
+  // Process learnings
   const allFollowUps: QueryInput[] = [];
 
   for (const { learnings } of learningsResults) {
@@ -219,8 +200,6 @@ export async function deepResearch(
       nextBreadth,
       accumulated,
       existingUrls,
-      injectFailure,
-      failureRate
     );
   }
 
