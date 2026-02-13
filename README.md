@@ -1,6 +1,6 @@
 # DeepResearch - Inngest Durable Endpoints Demo
 
-An AI-powered deep research assistant showcasing [Inngest's Durable Endpoints](https://www.inngest.com/docs/features/inngest-functions/durable-endpoints) - bringing durability to HTTP endpoints without requiring queues, workers, or background job infrastructure.
+An AI-powered deep research assistant showcasing [Inngest's Durable Endpoints](https://www.inngest.com/docs/learn/durable-endpoints) - bringing durability to HTTP endpoints without requiring queues, workers, or background job infrastructure.
 
 ## What are Durable Endpoints?
 
