@@ -94,7 +94,13 @@ export function useResearch() {
   const updateReasoning = useCallback((newReasoning: string) => {
     if (newReasoning && newReasoning.trim()) {
       setReasoning(newReasoning);
-      setReasoningHistory((prev) => [...prev, newReasoning]);
+      // Deduplicate — Inngest replays emit the same reasoning multiple times
+      setReasoningHistory((prev) => {
+        if (prev.length > 0 && prev[prev.length - 1] === newReasoning) {
+          return prev;
+        }
+        return [...prev, newReasoning];
+      });
     }
   }, []);
 
@@ -163,7 +169,13 @@ export function useResearch() {
         );
       } else if (data.type === "source-found") {
         if (data.source) {
-          setSources((prev) => [data.source as Source, ...prev]);
+          setSources((prev) => {
+            // Deduplicate — Inngest replays emit the same source multiple times
+            if (prev.some((s) => s.url === (data.source as Source).url)) {
+              return prev;
+            }
+            return [data.source as Source, ...prev];
+          });
           addLog("source", `Found: ${data.source.title}`);
         }
         updateReasoning(data.reasoning || "");
@@ -298,7 +310,7 @@ export function useResearch() {
 
       try {
         const res = await fetch(
-          `/api/research/clarify?topic=${encodeURIComponent(topic)}`
+          `/api/research/clarify?topic=${encodeURIComponent(topic)}`,
         );
 
         const data = await res.json();
@@ -339,7 +351,7 @@ export function useResearch() {
       topic,
       clarifications: JSON.stringify(answers),
       depth: "3",
-      breadth: "3",
+      breadth: "5",
     });
 
     if (demoMode.enabled && demoMode.injectFailure) {
@@ -385,8 +397,8 @@ export function useResearch() {
       try {
         const res = await fetch(
           `/api/research/events?researchId=${encodeURIComponent(
-            researchId
-          )}&cursor=${cursor}`
+            researchId,
+          )}&cursor=${cursor}`,
         );
         const { events, cursor: nextCursor, status } = await res.json();
 
