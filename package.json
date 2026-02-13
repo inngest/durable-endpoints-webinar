@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^1.2.12",
-    "ai": "^4.3.16",
+    "ai": "^6.0.85",
     "exa-js": "^1.4.8",
     "inngest": "3.52.0",
     "next": "^15.3.6",
